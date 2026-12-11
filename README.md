@@ -44,6 +44,8 @@ jobs:
 
 Configuration lives in `.quality-gate.yml` (example in [examples/.quality-gate.yml](examples/.quality-gate.yml)):
 `fail_on`, which evidence levels may block, the critical-term list, execution commands, and suppressions with an expiry.
+On a pull request the gate reads this file from the target branch, so a change cannot add a suppression for its own
+finding or loosen the gate that judges it; edits to it take effect after merge.
 
 To produce a report for any repository without gating, use `.github/workflows/repo-health.yml` (workflow_dispatch), or
 run it locally:

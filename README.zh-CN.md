@@ -31,7 +31,7 @@ jobs:
           enforce: 'false'   # 灰度：先只报告，再改成 'true'
 ```
 
-配置写在 `.quality-gate.yml`（示例见 [examples/.quality-gate.yml](examples/.quality-gate.yml)），包括 fail_on、可阻断的证据级别、critical 词表、执行命令、带期限的 suppression。
+配置写在 `.quality-gate.yml`（示例见 [examples/.quality-gate.yml](examples/.quality-gate.yml)），包括 fail_on、可阻断的证据级别、critical 词表、执行命令、带期限的 suppression。PR 运行时这个文件从目标分支读取，所以 PR 不能给自己的问题加 suppress，也不能放松评判它的门禁；对它的修改在合并后生效。
 
 对任意仓库生成报告（不做 gate）：`.github/workflows/repo-health.yml`（workflow_dispatch），或本地运行：
 

@@ -8,6 +8,7 @@
 # What blocks (see src/gate.js): a finding at fail-on priority or above, whose evidence is executed (E), code-decided
 # (S) or model-proposed and code-verified (V), that is new against the default branch's baseline, that touches a
 # changed file, and that is not suppressed in .quality-gate.yml. Model-only judgments (M) are posted as advice.
+# On a pull request, .quality-gate.yml is read from the target branch, so a change cannot loosen the gate that judges it.
 #
 # State kept between runs (actions/cache, never committed): the verdict memo (the same input gets the same model
 # verdict on every run) and the baseline (written by runs on the default branch).
@@ -108,14 +109,29 @@ runs:
       shell: bash
       env:
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        AQG_CONFIG: ${{ inputs.config }}
       run: |
-        out="$RUNNER_TEMP/aqg-changed.txt"; diff="$RUNNER_TEMP/aqg-changes.diff"; : > "$out"
+        out="$RUNNER_TEMP/aqg-changed.txt"; diff="$RUNNER_TEMP/aqg-changes.diff"; : > "$out"; cfg="$AQG_CONFIG"
         if [ -n "$BASE_SHA" ]; then
           git fetch --no-tags --depth=1 origin "$BASE_SHA" 2>/dev/null || true
           if git diff --name-only "$BASE_SHA" HEAD > "$out" 2>/dev/null; then echo "path=$out" >> "$GITHUB_OUTPUT"; fi
           # the diff itself: change impact (unguarded changes, spec drift), mutants on changed rules, pending tests
           if git diff -U0 "$BASE_SHA" HEAD > "$diff" 2>/dev/null; then echo "diff=$diff" >> "$GITHUB_OUTPUT"; fi
+          # A pull request is judged by the target branch's settings, never by its own: otherwise it could add a
+          # suppression for its own finding or set fail_on to never. A config the target branch does not have, or a
+          # base commit that cannot be read, means the built-in defaults.
+          base_cfg="$RUNNER_TEMP/aqg-base-config.yml"; : > "$base_cfg"
+          if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git show "$BASE_SHA:./$AQG_CONFIG" > "$base_cfg" 2>/dev/null || : > "$base_cfg"
+            if ! git diff --quiet "$BASE_SHA" HEAD -- "$AQG_CONFIG"; then
+              echo "::notice file=$AQG_CONFIG::ai-quality-gate: this pull request changes $AQG_CONFIG. The gate uses the target branch's version; the change takes effect after merge."
+            fi
+          else
+            echo "::warning::ai-quality-gate: could not read the target branch at $BASE_SHA; using the built-in gate settings"
+          fi
+          cfg="$base_cfg"
         fi
+        echo "config=$cfg" >> "$GITHUB_OUTPUT"
 
     - name: Restore the verdict memo and the baseline
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -132,7 +148,7 @@ runs:
         AQG_FAIL_ON: ${{ inputs.fail-on }}
         AQG_BASIS: ${{ inputs.basis }}
         AQG_ALL: ${{ inputs.all-findings }}
-        AQG_CONFIG: ${{ inputs.config }}
+        AQG_CONFIG: ${{ steps.changed.outputs.config }}
         AQG_MODEL: ${{ inputs.model }}
         AQG_MAX_USD: ${{ inputs.max-usd }}
         AQG_VOTES: ${{ inputs.votes }}
