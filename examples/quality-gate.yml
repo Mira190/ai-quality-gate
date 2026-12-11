@@ -22,11 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       # Only with execute: 'true': install the repository's own dependencies so its tests can run.
-      # - uses: actions/setup-node@v4
+      # - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       #   with: { node-version: 22, cache: npm }
       # - run: npm ci
       - uses: Mira190/ai-quality-gate@v0

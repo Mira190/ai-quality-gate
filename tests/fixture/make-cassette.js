@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { FILES } = require('./quote-service');
 
-const MOCK = path.join(__dirname, '../../mock-report-summary (2).md');
+const MOCK = path.join(__dirname, '../../mock-report-summary.md');
 const OUT = path.join(__dirname, 'quote-service.cassette.json');
 const lineOf = (file, needle, nth = 1) => { let k = 0; const i = FILES[file].split('\n').findIndex((l) => l.includes(needle) && ++k === nth); if (i < 0) throw new Error(`${file}: "${needle}" not found`); return i + 1; };
 

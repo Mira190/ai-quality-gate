@@ -5,7 +5,7 @@ order, link and bold mark below is set by code from the ledger (`ledger.json`); 
 "What fails / Why, and the fix" cells and the "Do this / What is at risk" cells, and code checks every file, line,
 number and issue it cites (a cell that fails the check is replaced by a plain code-written one and listed in
 `ledger.dropped`). `tests/report-golden.test.js` proves the template: the fixture repository renders byte-equal to
-`mock-report-summary (2).md`.
+`mock-report-summary.md`.
 
 Slots are written `{like_this}`. A line starting with `?` is printed only when its condition holds.
 

@@ -1,6 +1,6 @@
 # ai-quality-gate v1 pipeline 设计
 
-目标只有一个：对任意目标 repo，产出与 [`mock-report-summary (2).md`](../mock-report-summary%20(2).md)（下称 mock）**同一结构**的报告。
+目标只有一个：对任意目标 repo，产出与 [`mock-report-summary.md`](../mock-report-summary.md)（下称 mock）**同一结构**的报告。
 验收标准就写在 mock 头部：`tests/report-golden.test.js` 构建 fixture repo `quote-service`，`scripts/repo-report.js` 对它的输出**逐字等于** mock。
 
 研究基础：一个内部前身项目（报告模板、仓库审计设计、双向追溯研究、大厂评审实践几份调研文档）。下文简称"前身项目"。

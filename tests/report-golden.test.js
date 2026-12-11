@@ -11,7 +11,7 @@ const { build } = require('./fixture/quote-service');
 const { run } = require('../src/pipeline');
 const { LLM } = require('../src/llm');
 
-const MOCK = path.join(__dirname, '../mock-report-summary (2).md');
+const MOCK = path.join(__dirname, '../mock-report-summary.md');
 const CASSETTE = path.join(__dirname, 'fixture/quote-service.cassette.json');
 
 const expected = () => fs.readFileSync(MOCK, 'utf8').replace(' (MOCK)\n', '\n').replace(/\n(> .*\n)+\n/, '\n');
