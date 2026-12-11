@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "description": "Repository health report: requirement and design health, test coverage of rules, and CI gate, in the fixed report-summary shape.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
